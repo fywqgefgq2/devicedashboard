@@ -1,0 +1,18 @@
+@startuml
+skinparam componentStyle uml2
+skinparam style strictuml
+
+title 3.4.2 Настройка порогов RSSI — Диаграмма аналитических классов
+
+actor "Авторизованный\nпользователь" as Actor
+boundary "ui : ThresholdSettingsForm" as P_ui
+control "controller : SettingsController" as P_controller
+control "settings : SettingsRepository" as P_settings
+entity "thresholds : RssiThresholds" as P_thresholds
+
+Actor --> P_ui
+P_ui ..> P_controller
+P_controller ..> P_settings
+P_controller ..> P_thresholds
+
+@enduml

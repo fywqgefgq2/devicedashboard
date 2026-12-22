@@ -1,0 +1,34 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title 3.4.3 Калибровка программы — Диаграмма последовательностей
+
+actor "user : Авторизованный пользователь" as Actor
+boundary "ui : CalibrationWizard" as P_ui
+control "controller : CalibrationController" as P_controller
+entity "reading : RssiReading" as P_reading
+control "profiles : ProfileRepository" as P_profiles
+entity "profile : CalibrationProfile" as P_profile
+
+Actor -> P_ui : startCalibration(point) : void
+activate P_ui
+P_ui -> P_controller : calibrate(point) : A.CalibrationProfile
+activate P_controller
+P_controller -> P_reading : getSmoothed() : int
+activate P_reading
+P_reading --> P_controller : rssi
+deactivate P_reading
+P_controller -> P_profile : setReference(point, rssi) : void
+activate P_profile
+P_profile --> P_controller
+deactivate P_profile
+P_controller -> P_profiles : save(profile) : void
+activate P_profiles
+deactivate P_profiles
+P_controller --> P_ui : A.CalibrationProfile
+deactivate P_controller
+P_ui --> Actor : showResult(success) : void
+deactivate P_ui
+
+@enduml

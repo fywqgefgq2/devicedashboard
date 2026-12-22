@@ -1,0 +1,104 @@
+@startuml
+!pragma layout elk
+skinparam monochrome false
+skinparam linetype ortho
+skinparam nodesep 220
+skinparam ranksep 300
+skinparam classPadding 22
+skinparam packagePadding 26
+skinparam classFontSize 18
+skinparam classAttributeFontSize 15
+skinparam packageFontSize 18
+skinparam defaultFontSize 16
+top to bottom direction
+scale 1.25
+title Control
+
+package "Controllers" as CTL {
+  class AuthController
+  class StatusController
+  class SettingsController
+  class CalibrationController
+  class DeviceModeController
+  class LogController
+  class UserAdminController
+  class ServiceController
+}
+package "Automation" as AUTO {
+  class RssiMonitor
+  class AutomationController
+  class AutoLockController
+  class WebcamController
+  class MicrophoneController
+  class AudioRouter
+}
+package "Repositories and gateways" as INFRA {
+  class UserRepository
+  class ProfileRepository
+  class SettingsRepository
+  class LogRepository
+  interface IOSGateway
+  interface IBluetoothGateway
+}
+package "Domain" as DOM {
+  class User
+  class Session
+  class DeviceState
+  class DeviceSnapshot
+  class ServiceState
+  class RssiThresholds
+  class RssiReading
+  class CalibrationProfile
+  class LogEntry
+  enum Role
+  enum DeviceMode
+  enum CalibrationPoint
+  enum PresenceState
+  enum ServiceStatus
+}
+
+AuthController -[#616161]-> UserRepository
+AuthController ..> Session
+AuthController ..> User
+AuthController ..> Role
+UserAdminController -[#616161]-> UserRepository
+UserAdminController -[#1565C0]-> AuthController
+UserAdminController ..> User
+UserAdminController ..> Role
+UserAdminController ..> Session
+SettingsController -[#616161]-> SettingsRepository
+SettingsController ..> RssiThresholds
+LogController -[#616161]-> LogRepository
+LogController -[#1565C0]-> AuthController
+LogController ..> LogEntry
+LogController ..> Session
+CalibrationController -[#616161]-> ProfileRepository
+CalibrationController -[#2E7D32]-> RssiMonitor
+CalibrationController ..> CalibrationProfile
+CalibrationController ..> CalibrationPoint
+CalibrationController ..> RssiReading
+DeviceModeController -[#616161]-> IOSGateway
+DeviceModeController -[#1565C0]-> StatusController
+DeviceModeController ..> DeviceMode
+StatusController -[#616161]-> IOSGateway
+StatusController -[#2E7D32]-> RssiMonitor
+StatusController ..> DeviceState
+StatusController ..> DeviceSnapshot
+StatusController ..> PresenceState
+StatusController ..> ServiceStatus
+StatusController ..> DeviceMode
+ServiceController -[#616161]-> IBluetoothGateway
+ServiceController -[#2E7D32]-> RssiMonitor
+ServiceController -[#2E7D32]-> AutomationController
+ServiceController -[#2E7D32]-> AutoLockController
+ServiceController -[#2E7D32]-> WebcamController
+ServiceController -[#2E7D32]-> MicrophoneController
+ServiceController -[#2E7D32]-> AudioRouter
+ServiceController ..> ServiceState
+ServiceController ..> DeviceState
+ServiceController ..> ServiceStatus
+
+CTL -[hidden]down-> AUTO
+AUTO -[hidden]down-> INFRA
+INFRA -[hidden]down-> DOM
+@enduml

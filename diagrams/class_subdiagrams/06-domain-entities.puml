@@ -1,0 +1,110 @@
+@startuml
+!pragma layout elk
+skinparam monochrome false
+skinparam linetype ortho
+skinparam nodesep 200
+skinparam ranksep 260
+skinparam classPadding 18
+skinparam packagePadding 24
+skinparam classFontSize 16
+skinparam classAttributeFontSize 13
+skinparam packageFontSize 16
+skinparam defaultFontSize 15
+left to right direction
+title Domain
+
+class User {
+  -id: int
+  -login: String
+  -passwordHash: String
+  +validatePassword(pwd): boolean
+  +setRole(role)
+}
+class ServiceState {
+  -status: ServiceStatus
+  +setStatus(status)
+}
+class DeviceState {
+  -status: ServiceStatus
+  +setStatus(status)
+}
+class RssiReading {
+  -samples: int[]
+  +addSample(rssi)
+  +getSmoothed(): int
+  +update(snapshot)
+}
+class RssiThresholds {
+  -upper: int
+  -lower: int
+  +compare(smoothed): PresenceState
+  +isBelowCritical(rssi): boolean
+  +isPresent(rssi): boolean
+  +isFarFromPc(rssi): boolean
+  +validate(upper, lower): boolean
+  +update(upper, lower)
+}
+class CalibrationProfile {
+  -deskRssi: int
+  -awayRssi: int
+  +setReference(point, rssi)
+}
+class LogEntry {
+  -timestamp: DateTime
+  -type: String
+  -message: String
+  +create(event): LogEntry
+}
+class AudioRoute {
+  -current: AudioDevice
+  -previous: AudioDevice
+  +select(far): AudioDevice
+}
+class DeviceSnapshot {
+  -micMuted: boolean
+  -webcamEnabled: boolean
+  -audioOutput: String
+  -microphoneInput: String
+}
+class Session {
+  -startedAt: DateTime
+  +create(user): Session
+  +isAdmin(): boolean
+}
+class AudioDevice {
+  -id: String
+  -name: String
+}
+enum Role {
+  USER
+  ADMIN
+}
+enum ServiceStatus {
+  ACTIVE
+  STOPPED
+}
+enum DeviceMode {
+  MIC_OFF
+  WEBCAM_OFF
+  HEADPHONES
+}
+enum PresenceState {
+  PRESENT
+  AWAY
+}
+enum CalibrationPoint {
+  DESK
+  AWAY
+}
+
+User *-- "1" Session
+User --> Role
+ServiceState --> ServiceStatus
+DeviceState --> ServiceStatus
+DeviceState --> DeviceMode
+RssiReading ..> DeviceSnapshot
+RssiThresholds ..> DeviceSnapshot
+CalibrationProfile --> CalibrationPoint
+AudioRoute --> "1" AudioDevice
+
+@enduml

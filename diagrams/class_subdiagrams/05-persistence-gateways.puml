@@ -1,0 +1,73 @@
+@startuml
+!pragma layout elk
+skinparam monochrome false
+skinparam linetype ortho
+skinparam nodesep 200
+skinparam ranksep 260
+skinparam classPadding 18
+skinparam packagePadding 24
+skinparam classFontSize 16
+skinparam classAttributeFontSize 13
+skinparam packageFontSize 16
+skinparam defaultFontSize 15
+left to right direction
+title Persistence
+
+package "Persistence" {
+  class UserRepository
+  class ProfileRepository
+  class SettingsRepository
+  class LogRepository
+  class SqliteDatabase
+  interface "SqliteDatabase.SqlWork<T>" as SqlWork
+  class DataAccessException
+}
+package "Platform gateways" {
+  interface IOSGateway
+  class OSGateway
+  class WindowsOSGateway
+  class WindowsAudioDeviceCmdlets
+  interface IBluetoothGateway
+  class BluetoothGateway
+  class SimpleJavaBluetoothGateway
+}
+package "Domain types" {
+  class User
+  enum Role
+  class CalibrationProfile
+  class RssiThresholds
+  class AudioDevice
+  class LogEntry
+  class DeviceSnapshot
+  class DeviceMode
+  interface IRssiListener
+}
+
+UserRepository ..> User
+UserRepository ..> Role
+SettingsRepository ..> RssiThresholds
+SettingsRepository ..> AudioDevice
+ProfileRepository ..> CalibrationProfile
+LogRepository ..[#C62828]> LogEntry
+UserRepository ..> SqliteDatabase
+SettingsRepository ..> SqliteDatabase
+ProfileRepository ..> SqliteDatabase
+LogRepository ..> SqliteDatabase
+SqliteDatabase ..> SqlWork
+SqliteDatabase ..> DataAccessException
+OSGateway ..|> IOSGateway
+WindowsOSGateway --|> OSGateway
+WindowsOSGateway ..> WindowsAudioDeviceCmdlets
+WindowsOSGateway ..> AudioDevice
+WindowsAudioDeviceCmdlets ..> AudioDevice
+OSGateway ..> AudioDevice
+OSGateway ..> DeviceSnapshot
+OSGateway ..> DeviceMode
+IOSGateway ..> AudioDevice
+IOSGateway ..> DeviceSnapshot
+IOSGateway ..> DeviceMode
+BluetoothGateway ..|> IBluetoothGateway
+SimpleJavaBluetoothGateway --|> BluetoothGateway
+IBluetoothGateway --> "0..*" IRssiListener
+
+@enduml

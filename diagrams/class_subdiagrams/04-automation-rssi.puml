@@ -1,0 +1,98 @@
+@startuml
+!pragma layout elk
+skinparam monochrome false
+skinparam linetype ortho
+skinparam nodesep 220
+skinparam ranksep 300
+skinparam classPadding 22
+skinparam packagePadding 26
+skinparam classFontSize 18
+skinparam classAttributeFontSize 15
+skinparam packageFontSize 18
+skinparam defaultFontSize 16
+top to bottom direction
+scale 1.25
+title Automation
+
+package "Service and RSSI listeners" as AUTO {
+  class ServiceController
+  interface IRssiListener {
+    +onRssiUpdate(rssi)
+  }
+  class RssiMonitor
+  class AutomationController
+  class AutoLockController
+  class WebcamController
+  class MicrophoneController
+  class AudioRouter
+}
+package "Gateways and repositories" as INFRA {
+  interface IOSGateway
+  class OSGateway
+  interface IBluetoothGateway
+  class BluetoothGateway
+  class SimpleJavaBluetoothGateway
+  class SettingsRepository
+  class LogRepository
+}
+package "Domain" as DOM {
+  class RssiReading
+  class RssiThresholds
+  class DeviceSnapshot
+  class AudioRoute
+  class AudioDevice
+  class LogEntry
+  enum PresenceState
+}
+
+ServiceController -[#616161]-> IBluetoothGateway
+ServiceController -[#2E7D32]-> RssiMonitor
+ServiceController -[#2E7D32]-> AutomationController
+ServiceController -[#2E7D32]-> AutoLockController
+ServiceController -[#2E7D32]-> WebcamController
+ServiceController -[#2E7D32]-> MicrophoneController
+ServiceController -[#2E7D32]-> AudioRouter
+AutomationController ..|> IRssiListener
+AutoLockController ..|> IRssiListener
+WebcamController ..|> IRssiListener
+MicrophoneController ..|> IRssiListener
+AudioRouter ..|> IRssiListener
+RssiMonitor ..|> IRssiListener
+IBluetoothGateway --> "0..*" IRssiListener
+BluetoothGateway ..|> IBluetoothGateway
+SimpleJavaBluetoothGateway --|> BluetoothGateway
+RssiMonitor ..> RssiReading
+RssiMonitor ..> RssiThresholds
+RssiMonitor ..> PresenceState
+RssiMonitor ..> DeviceSnapshot
+RssiMonitor -[#616161]-> SettingsRepository
+RssiMonitor -[#616161]-> OSGateway
+AutomationController -[#C62828]-> LogRepository
+AutomationController ..> LogEntry
+AutoLockController -[#616161]-> SettingsRepository
+AutoLockController -[#616161]-> IOSGateway
+AutoLockController -[#C62828]-> LogRepository
+AutoLockController ..> LogEntry
+AutoLockController ..> RssiThresholds
+WebcamController -[#616161]-> IOSGateway
+WebcamController -[#616161]-> SettingsRepository
+WebcamController -[#C62828]-> LogRepository
+WebcamController ..> LogEntry
+WebcamController ..> RssiThresholds
+MicrophoneController -[#616161]-> IOSGateway
+MicrophoneController -[#616161]-> SettingsRepository
+MicrophoneController -[#C62828]-> LogRepository
+MicrophoneController ..> LogEntry
+MicrophoneController ..> AudioDevice
+MicrophoneController ..> RssiThresholds
+AudioRouter ..> AudioRoute
+AudioRouter ..> AudioDevice
+AudioRouter ..> RssiThresholds
+AudioRouter -[#616161]-> IOSGateway
+AudioRouter -[#616161]-> SettingsRepository
+AudioRouter -[#C62828]-> LogRepository
+AudioRouter ..> LogEntry
+
+AUTO -[hidden]down-> INFRA
+INFRA -[hidden]down-> DOM
+@enduml

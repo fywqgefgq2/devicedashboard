@@ -1,0 +1,49 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title 3.5.2 Просмотр и управление базой данных пользователей — Диаграмма последовательностей
+
+actor "admin : Администратор" as Actor
+boundary "ui : UserManagementForm" as P_ui
+control "controller : UserAdminController" as P_controller
+entity "session : Session" as P_session
+control "repository : UserRepository" as P_repository
+entity "user : User" as P_user
+
+Actor -> P_ui : openUserPanel() : void
+activate P_ui
+P_ui -> P_controller : getUsers() : A.User[]
+activate P_controller
+P_controller -> P_session : isAdmin() : boolean
+activate P_session
+P_session --> P_controller : true
+deactivate P_session
+P_controller -> P_repository : findAll() : A.User[]
+activate P_repository
+P_repository --> P_controller : A.User[]
+deactivate P_repository
+P_controller --> P_ui : A.User[]
+deactivate P_controller
+P_ui --> Actor : showUsers(users) : void
+deactivate P_ui
+Actor -> P_ui : changeRole(userId, role) : void
+activate P_ui
+P_ui -> P_controller : setRole(userId, role) : boolean
+activate P_controller
+P_controller -> P_repository : findById(userId) : A.User
+activate P_repository
+P_repository --> P_controller : A.User
+deactivate P_repository
+P_controller -> P_user : setRole(role) : void
+activate P_user
+deactivate P_user
+P_controller -> P_repository : save(user) : void
+activate P_repository
+deactivate P_repository
+P_controller --> P_ui : true
+deactivate P_controller
+P_ui --> Actor : showResult(success) : void
+deactivate P_ui
+
+@enduml

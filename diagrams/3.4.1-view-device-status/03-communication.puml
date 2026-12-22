@@ -1,0 +1,28 @@
+@startuml
+hide methods
+hide fields
+hide circle
+skinparam nodesep 90
+skinparam ranksep 70
+skinparam ArrowFontSize 9
+skinparam classFontSize 10
+skinparam linetype polyline
+top to bottom direction
+
+title 3.4.1 Просмотр текущего состояния устройств — Диаграмма коопераций
+
+actor "user : Авторизованный\nпользователь" as Actor
+boundary "ui : StatusForm" as P_ui
+control "controller : StatusController" as P_controller
+boundary "osgw : OSGateway" as P_osgw
+entity "state : DeviceState" as P_state
+entity "reading : RssiReading" as P_reading
+
+Actor -right-> P_ui : 1: openDashboard() : void
+P_ui -down-> P_controller : 2: getStatus() : A.DeviceState
+P_controller -left-> P_osgw : 3: requestDeviceStates() : A.DeviceSnapshot
+P_controller -right-> P_state : 4: update(snapshot) : void
+P_controller -down-> P_reading : 5: getSmoothed() : int
+P_ui -left-> Actor : 6: showStatus(state, rssi) : void
+
+@enduml

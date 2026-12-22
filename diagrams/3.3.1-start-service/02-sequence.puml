@@ -1,0 +1,28 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title 3.3.1 Включение программы — Диаграмма последовательностей
+
+actor "visitor : Неавторизованный пользователь" as Actor
+boundary "ui : ControlPanelForm" as P_ui
+control "controller : ServiceController" as P_controller
+entity "state : ServiceState" as P_state
+control "monitor : RssiMonitor" as P_monitor
+
+Actor -> P_ui : pressStart() : void
+activate P_ui
+P_ui -> P_controller : startService() : A.ServiceState
+activate P_controller
+P_controller -> P_state : setStatus(ACTIVE) : void
+activate P_state
+deactivate P_state
+P_controller -> P_monitor : resume() : void
+activate P_monitor
+deactivate P_monitor
+P_controller --> P_ui : A.ServiceState
+deactivate P_controller
+P_ui --> Actor : showStatus(state) : void
+deactivate P_ui
+
+@enduml

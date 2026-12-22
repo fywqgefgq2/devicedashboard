@@ -1,0 +1,125 @@
+@startuml
+!pragma layout elk
+skinparam monochrome false
+skinparam linetype ortho
+skinparam nodesep 220
+skinparam ranksep 300
+skinparam classPadding 22
+skinparam packagePadding 26
+skinparam classFontSize 18
+skinparam classAttributeFontSize 15
+skinparam packageFontSize 18
+skinparam defaultFontSize 16
+top to bottom direction
+scale 1.25
+title UI
+
+package "Screens and UI helpers" as UI {
+  class MainForm
+  class LoginForm
+  class StatusForm
+  class ThresholdSettingsForm
+  class CalibrationWizard
+  class DeviceModeForm
+  class SystemLogForm
+  class UserManagementForm
+  class ControlPanelForm
+  class MicrophoneSettingsForm
+  class UiSupport
+}
+package "Controllers" as CTL {
+  class AuthController
+  class StatusController
+  class SettingsController
+  class CalibrationController
+  class DeviceModeController
+  class LogController
+  class UserAdminController
+  class ServiceController
+  class MicrophoneController
+}
+package "Domain" as DOM {
+  class Session
+  class DeviceState
+  class DeviceSnapshot
+  class RssiThresholds
+  class CalibrationProfile
+  class LogEntry
+  class AudioDevice
+  class User
+  enum PresenceState
+  enum ServiceStatus
+  enum DeviceMode
+  enum CalibrationPoint
+  enum Role
+  class ServiceState
+}
+package "Adapters and storage" as INFRA {
+  class BluetoothGateway
+  class SimpleJavaBluetoothGateway
+  class SqliteDatabase
+  class DataAccessException
+}
+
+MainForm -[#1565C0]-> AuthController
+MainForm -[#1565C0]-> ServiceController
+MainForm -[#1565C0]-> StatusController
+MainForm -[#1565C0]-> SettingsController
+MainForm -[#1565C0]-> CalibrationController
+MainForm -[#1565C0]-> DeviceModeController
+MainForm -[#1565C0]-> UserAdminController
+MainForm -[#1565C0]-> LogController
+MainForm -[#1565C0]-> MicrophoneController
+MainForm -[#616161]-> BluetoothGateway
+MainForm -[#616161]-> SqliteDatabase
+MainForm -[#2E7D32]-> LoginForm
+MainForm -[#2E7D32]-> StatusForm
+MainForm -[#2E7D32]-> ControlPanelForm
+MainForm -[#2E7D32]-> ThresholdSettingsForm
+MainForm -[#2E7D32]-> CalibrationWizard
+MainForm -[#2E7D32]-> DeviceModeForm
+MainForm -[#2E7D32]-> MicrophoneSettingsForm
+MainForm -[#2E7D32]-> UserManagementForm
+MainForm -[#2E7D32]-> SystemLogForm
+MainForm ..> Session
+LoginForm -[#1565C0]-> AuthController
+LoginForm ..> Session
+LoginForm ..> UiSupport
+StatusForm -[#1565C0]-> StatusController
+StatusForm -[#1565C0]-> ServiceController
+StatusForm -[#616161]-> BluetoothGateway
+StatusForm -[#616161]-> SimpleJavaBluetoothGateway
+StatusForm ..> DeviceState
+StatusForm ..> DeviceSnapshot
+StatusForm ..> PresenceState
+StatusForm ..> ServiceStatus
+ThresholdSettingsForm -[#1565C0]-> SettingsController
+ThresholdSettingsForm ..> UiSupport
+ThresholdSettingsForm ..> RssiThresholds
+CalibrationWizard -[#1565C0]-> CalibrationController
+CalibrationWizard ..> CalibrationProfile
+CalibrationWizard ..> CalibrationPoint
+CalibrationWizard ..> UiSupport
+DeviceModeForm -[#1565C0]-> DeviceModeController
+DeviceModeForm ..> DeviceMode
+DeviceModeForm ..> UiSupport
+SystemLogForm -[#1565C0]-> LogController
+SystemLogForm ..> LogEntry
+SystemLogForm ..> UiSupport
+UserManagementForm -[#1565C0]-> UserAdminController
+UserManagementForm ..> User
+UserManagementForm ..> Role
+UserManagementForm ..> UiSupport
+ControlPanelForm -[#1565C0]-> ServiceController
+ControlPanelForm ..> ServiceState
+ControlPanelForm ..> ServiceStatus
+ControlPanelForm ..> UiSupport
+MicrophoneSettingsForm -[#1565C0]-> MicrophoneController
+MicrophoneSettingsForm ..> AudioDevice
+MicrophoneSettingsForm ..> DataAccessException
+UiSupport ..> DataAccessException
+
+UI -[hidden]down-> CTL
+CTL -[hidden]down-> DOM
+DOM -[hidden]down-> INFRA
+@enduml

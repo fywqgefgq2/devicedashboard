@@ -1,0 +1,35 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title 3.3.3 Авторизация в системе — Диаграмма последовательностей
+
+actor "visitor : Неавторизованный пользователь" as Actor
+boundary "ui : LoginForm" as P_ui
+control "controller : AuthController" as P_controller
+control "repository : UserRepository" as P_repository
+entity "user : User" as P_user
+entity "session : Session" as P_session
+
+Actor -> P_ui : openLoginForm() : void
+activate P_ui
+P_ui -> P_controller : authorize(login, password) : A.Session
+activate P_controller
+P_controller -> P_repository : findByLogin(login) : A.User
+activate P_repository
+P_repository --> P_controller : A.User
+deactivate P_repository
+P_controller -> P_user : validatePassword(pwd) : boolean
+activate P_user
+P_user --> P_controller : true
+deactivate P_user
+P_controller -> P_session : create(user) : A.Session
+activate P_session
+P_session --> P_controller : session
+deactivate P_session
+P_controller --> P_ui : A.Session
+deactivate P_controller
+P_ui --> Actor : showResult(success) : void
+deactivate P_ui
+
+@enduml

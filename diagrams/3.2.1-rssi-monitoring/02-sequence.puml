@@ -1,0 +1,40 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title 3.2.1 Мониторинг и анализ сигнала RSSI — Диаграмма последовательностей
+
+actor "os : ОС" as Actor
+boundary "bt : BluetoothGateway" as P_bt
+control "monitor : RssiMonitor" as P_monitor
+control "settings : SettingsRepository" as P_settings
+entity "reading : RssiReading" as P_reading
+entity "thresholds : RssiThresholds" as P_thresholds
+
+Actor -> P_bt : onTimer() : void
+activate P_bt
+P_bt -> Actor : requestRssi() : int
+Actor --> P_bt : rssi
+P_bt -> P_monitor : processRssi(rssi) : A.PresenceState
+activate P_monitor
+P_monitor -> P_settings : getThresholds() : A.RssiThresholds
+activate P_settings
+P_settings --> P_monitor : A.RssiThresholds
+deactivate P_settings
+P_monitor -> P_reading : addSample(rssi) : void
+activate P_reading
+deactivate P_reading
+P_monitor -> P_reading : getSmoothed() : int
+activate P_reading
+P_reading --> P_monitor : smoothed
+deactivate P_reading
+P_monitor -> P_thresholds : compare(smoothed) : A.PresenceState
+activate P_thresholds
+P_thresholds --> P_monitor : A.PresenceState
+deactivate P_thresholds
+P_monitor --> P_bt : A.PresenceState
+deactivate P_monitor
+P_bt --> Actor
+deactivate P_bt
+
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+skinparam componentStyle uml2
+skinparam style strictuml
+
+title 3.2.5 Автоматическое переключение аудиоустройств — Диаграмма аналитических классов
+
+actor "ОС" as Actor
+boundary "bt : BluetoothGateway" as P_bt
+control "controller : AudioRouter" as P_controller
+control "settings : SettingsRepository" as P_settings
+entity "thresholds : RssiThresholds" as P_thresholds
+entity "route : AudioRoute" as P_route
+boundary "osgw : OSGateway" as P_osgw
+control "logs : LogRepository" as P_logs
+entity "entry : LogEntry" as P_entry
+entity "audiodev : AudioDevice" as P_audiodev
+
+Actor --> P_bt
+P_bt ..> P_controller
+P_controller ..> P_settings
+P_controller ..> P_thresholds
+P_controller ..> P_route
+P_controller ..> P_osgw
+P_controller ..> P_entry
+P_controller ..> P_logs
+P_controller ..> P_audiodev
+
+@enduml

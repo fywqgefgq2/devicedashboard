@@ -1,0 +1,45 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title 3.2.2 Автоматическая блокировка рабочей станции — Диаграмма последовательностей
+
+actor "os : ОС" as Actor
+boundary "bt : BluetoothGateway" as P_bt
+control "controller : AutoLockController" as P_controller
+control "settings : SettingsRepository" as P_settings
+entity "thresholds : RssiThresholds" as P_thresholds
+boundary "osgw : OSGateway" as P_osgw
+control "logs : LogRepository" as P_logs
+entity "entry : LogEntry" as P_entry
+
+Actor -> P_bt : onRssiUpdate(rssi) : void
+activate P_bt
+P_bt -> P_controller : handleRssi(rssi) : boolean
+activate P_controller
+P_controller -> P_settings : getThresholds() : A.RssiThresholds
+activate P_settings
+P_settings --> P_controller : A.RssiThresholds
+deactivate P_settings
+P_controller -> P_thresholds : isBelowCritical(rssi) : boolean
+activate P_thresholds
+P_thresholds --> P_controller : true
+deactivate P_thresholds
+P_controller -> P_osgw : lockWorkstation() : boolean
+activate P_osgw
+P_osgw -> Actor : lock() : void
+P_osgw --> P_controller : true
+deactivate P_osgw
+P_controller -> P_entry : create(event) : A.LogEntry
+activate P_entry
+P_entry --> P_controller : A.LogEntry
+deactivate P_entry
+P_controller -> P_logs : save(entry) : void
+activate P_logs
+deactivate P_logs
+P_controller --> P_bt : true
+deactivate P_controller
+P_bt --> Actor
+deactivate P_bt
+
+@enduml

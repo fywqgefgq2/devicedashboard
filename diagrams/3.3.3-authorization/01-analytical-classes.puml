@@ -1,0 +1,20 @@
+@startuml
+skinparam componentStyle uml2
+skinparam style strictuml
+
+title 3.3.3 Авторизация в системе — Диаграмма аналитических классов
+
+actor "Неавторизованный\nпользователь" as Actor
+boundary "ui : LoginForm" as P_ui
+control "controller : AuthController" as P_controller
+control "repository : UserRepository" as P_repository
+entity "user : User" as P_user
+entity "session : Session" as P_session
+
+Actor --> P_ui
+P_ui ..> P_controller
+P_controller ..> P_repository
+P_controller ..> P_user
+P_controller ..> P_session
+
+@enduml

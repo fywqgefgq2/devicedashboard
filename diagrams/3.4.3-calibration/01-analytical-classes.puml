@@ -1,0 +1,20 @@
+@startuml
+skinparam componentStyle uml2
+skinparam style strictuml
+
+title 3.4.3 Калибровка программы — Диаграмма аналитических классов
+
+actor "Авторизованный\nпользователь" as Actor
+boundary "ui : CalibrationWizard" as P_ui
+control "controller : CalibrationController" as P_controller
+entity "reading : RssiReading" as P_reading
+control "profiles : ProfileRepository" as P_profiles
+entity "profile : CalibrationProfile" as P_profile
+
+Actor --> P_ui
+P_ui ..> P_controller
+P_controller ..> P_reading
+P_controller ..> P_profile
+P_controller ..> P_profiles
+
+@enduml

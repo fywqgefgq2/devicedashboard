@@ -1,0 +1,32 @@
+@startuml
+hide methods
+hide fields
+hide circle
+skinparam nodesep 90
+skinparam ranksep 70
+skinparam ArrowFontSize 9
+skinparam classFontSize 10
+skinparam linetype polyline
+top to bottom direction
+
+title 3.2.3 Автоматическое отключение веб-камеры — Диаграмма коопераций
+
+actor "os : ОС" as Actor
+boundary "bt : BluetoothGateway" as P_bt
+control "controller : WebcamController" as P_controller
+control "settings : SettingsRepository" as P_settings
+entity "thresholds : RssiThresholds" as P_thresholds
+boundary "osgw : OSGateway" as P_osgw
+control "logs : LogRepository" as P_logs
+entity "entry : LogEntry" as P_entry
+
+Actor -right-> P_bt : 1: onRssiUpdate(rssi) : void
+P_bt -down-> P_controller : 2: handlePresence(rssi) : boolean
+P_controller -right-> P_settings : 2.1: getThresholds() : A.RssiThresholds
+P_controller -down-> P_thresholds : 3: isPresent(rssi) : boolean
+P_controller -left-> P_osgw : 4: setWebcamEnabled(present) : boolean
+P_osgw -up-> Actor : 5: applyWebcamState(present) : void
+P_controller -down-> P_entry : 6: create(event) : A.LogEntry
+P_controller -down-> P_logs : 7: save(entry) : void
+
+@enduml

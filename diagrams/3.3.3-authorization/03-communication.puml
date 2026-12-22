@@ -1,0 +1,28 @@
+@startuml
+hide methods
+hide fields
+hide circle
+skinparam nodesep 90
+skinparam ranksep 70
+skinparam ArrowFontSize 9
+skinparam classFontSize 10
+skinparam linetype polyline
+top to bottom direction
+
+title 3.3.3 Авторизация в системе — Диаграмма коопераций
+
+actor "visitor : Неавторизованный\nпользователь" as Actor
+boundary "ui : LoginForm" as P_ui
+control "controller : AuthController" as P_controller
+control "repository : UserRepository" as P_repository
+entity "user : User" as P_user
+entity "session : Session" as P_session
+
+Actor -right-> P_ui : 1: openLoginForm() : void
+P_ui -down-> P_controller : 2: authorize(login, password) : A.Session
+P_controller -left-> P_repository : 2.1: findByLogin(login) : A.User
+P_controller -right-> P_user : 3: validatePassword(pwd) : boolean
+P_controller -down-> P_session : 4: create(user) : A.Session
+P_ui -left-> Actor : 5: showResult(success) : void
+
+@enduml

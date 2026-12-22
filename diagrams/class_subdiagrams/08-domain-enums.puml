@@ -1,0 +1,74 @@
+@startuml
+!pragma layout elk
+skinparam monochrome false
+skinparam linetype ortho
+skinparam nodesep 200
+skinparam ranksep 260
+skinparam classPadding 18
+skinparam packagePadding 24
+skinparam classFontSize 16
+skinparam classAttributeFontSize 13
+skinparam packageFontSize 16
+skinparam defaultFontSize 15
+left to right direction
+title Domain
+
+enum Role {
+  USER
+  ADMIN
+}
+enum ServiceStatus {
+  ACTIVE
+  STOPPED
+}
+enum DeviceMode {
+  MIC_OFF
+  WEBCAM_OFF
+  HEADPHONES
+}
+enum PresenceState {
+  PRESENT
+  AWAY
+}
+enum CalibrationPoint {
+  DESK
+  AWAY
+}
+class User
+class UserRepository
+class AuthController
+class UserAdminController
+class UserManagementForm
+class ServiceState
+class DeviceState
+class DeviceModeController
+class DeviceModeForm
+class IOSGateway
+class StatusController
+class RssiMonitor
+class RssiThresholds
+class StatusForm
+class CalibrationProfile
+class CalibrationController
+class CalibrationWizard
+
+User --> Role
+UserRepository ..> Role
+AuthController ..> Role
+UserAdminController ..> Role
+UserManagementForm ..> Role
+ServiceState --> ServiceStatus
+DeviceState --> ServiceStatus
+DeviceState --> DeviceMode
+DeviceModeController ..> DeviceMode
+DeviceModeForm ..> DeviceMode
+IOSGateway ..> DeviceMode
+StatusController ..> DeviceMode
+RssiMonitor ..> PresenceState
+RssiThresholds ..> PresenceState
+StatusForm ..> PresenceState
+CalibrationProfile --> CalibrationPoint
+CalibrationController ..> CalibrationPoint
+CalibrationWizard ..> CalibrationPoint
+
+@enduml

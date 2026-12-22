@@ -1,0 +1,22 @@
+@startuml
+skinparam componentStyle uml2
+skinparam style strictuml
+
+title 3.2.1 Мониторинг и анализ сигнала RSSI — Диаграмма аналитических классов
+
+actor "ОС" as Actor
+boundary "bt : BluetoothGateway" as P_bt
+control "monitor : RssiMonitor" as P_monitor
+control "settings : SettingsRepository" as P_settings
+entity "reading : RssiReading" as P_reading
+entity "thresholds : RssiThresholds" as P_thresholds
+entity "presence : PresenceState" as P_presence
+
+Actor --> P_bt
+P_bt ..> P_monitor
+P_monitor ..> P_settings
+P_monitor ..> P_reading
+P_monitor ..> P_thresholds
+P_monitor ..> P_presence
+
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title 3.4.4 Управление режимами работы устройств — Диаграмма последовательностей
+
+actor "user : Авторизованный пользователь" as Actor
+boundary "ui : DeviceModeForm" as P_ui
+control "controller : DeviceModeController" as P_controller
+entity "state : DeviceState" as P_state
+boundary "osgw : OSGateway" as P_osgw
+
+Actor -> P_ui : selectMode(mode) : void
+activate P_ui
+P_ui -> P_controller : applyMode(mode) : boolean
+activate P_controller
+P_controller -> P_osgw : sendCommand(mode) : boolean
+activate P_osgw
+P_osgw --> P_controller : true
+deactivate P_osgw
+P_controller -> P_state : setMode(mode) : void
+activate P_state
+deactivate P_state
+P_controller --> P_ui : true
+deactivate P_controller
+P_ui --> Actor : showResult(success) : void
+deactivate P_ui
+
+@enduml

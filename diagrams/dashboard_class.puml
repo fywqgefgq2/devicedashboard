@@ -1,0 +1,472 @@
+@startuml
+!pragma layout elk
+skinparam monochrome false
+skinparam linetype ortho
+skinparam classPadding 34
+skinparam nodesep 520
+skinparam ranksep 600
+skinparam packagePadding 40
+skinparam minClassWidth 150
+skinparam defaultFontSize 18
+skinparam classFontSize 18
+skinparam classAttributeFontSize 15
+skinparam packageFontSize 18
+skinparam dpi 72
+left to right direction
+scale 1.5
+title Диаграмма классов — «Панель управления ПУ»
+
+package "Application — composition root" as APP {
+  class App {
+    +main(args)
+  }
+}
+
+package "Presentation (UI) — экраны «boundary»" as UI {
+  class LoginForm {
+    -login: String
+    -password: String
+    +openLoginForm()
+  }
+  class MainForm {
+    +selectLogout()
+  }
+  class StatusForm {
+    +openDashboard()
+  }
+  class ThresholdSettingsForm {
+    -upper: int
+    -lower: int
+    +openSignalSettings()
+    +setThresholds(upper, lower)
+  }
+  class CalibrationWizard {
+    +startCalibration(point)
+  }
+  class DeviceModeForm {
+    +selectMode(mode)
+  }
+  class SystemLogForm {
+    +openSystemLogs()
+  }
+  class UserManagementForm {
+    +openUserPanel()
+    +changeRole(userId, role)
+  }
+  class ControlPanelForm {
+    +pressStart()
+    +pressStop()
+  }
+  class MicrophoneSettingsForm {
+    +selectAwayMicrophone(device)
+    +saveSelection()
+  }
+  class UiSupport {
+    +run(parent, action)
+  }
+}
+
+package "Control — прикладная логика «control»" as CTL {
+  class AuthController {
+    +authorize(login, password): Session
+    +logout(): boolean
+  }
+  class StatusController {
+    +getStatus(): DeviceState
+  }
+  class SettingsController {
+    +getThresholds(): RssiThresholds
+    +saveThresholds(upper, lower): boolean
+  }
+  class CalibrationController {
+    +calibrate(point): CalibrationProfile
+  }
+  class DeviceModeController {
+    +applyMode(mode): boolean
+  }
+  class LogController {
+    +getLogs(): LogEntry[]
+  }
+  class UserAdminController {
+    +getUsers(): User[]
+    +setRole(userId, role): boolean
+  }
+  class ServiceController {
+    +startService(): ServiceState
+    +stopService(): ServiceState
+  }
+}
+
+package "Control — автоматизация" as AUTO {
+  interface IRssiListener {
+    +onRssiUpdate(rssi)
+  }
+  class RssiMonitor {
+    +processRssi(rssi): PresenceState
+    +resume()
+    +pause()
+  }
+  class AutomationController {
+    +onRssiUpdate(rssi)
+  }
+  class AutoLockController {
+    +handleRssi(rssi): boolean
+  }
+  class WebcamController {
+    +handlePresence(rssi): boolean
+  }
+  class MicrophoneController {
+    +handlePresence(rssi): boolean
+    +setAwayMicrophone(device): boolean
+    +listAvailableMicrophones(): AudioDevice[]
+  }
+  class AudioRouter {
+    +handleDistance(rssi): boolean
+  }
+}
+
+package "Persistence и шлюзы «repository / gateway»" as PER {
+  class UserRepository {
+    +findByLogin(login): User
+    +findById(userId): User
+    +findAll(): User[]
+    +save(user)
+  }
+  class ProfileRepository {
+    +save(profile)
+  }
+  class SettingsRepository {
+    +load(): RssiThresholds
+    +save(thresholds)
+    +loadAwayMicrophone(): AudioDevice
+    +saveAwayMicrophone(device)
+  }
+  class LogRepository {
+    +save(entry)
+    +findAll(): LogEntry[]
+  }
+  class SqliteDatabase {
+    +execute(work): T
+    +close()
+  }
+  interface "SqliteDatabase.SqlWork<T>" as SqlWork {
+    +execute(connection): T
+  }
+  class DataAccessException
+  interface IOSGateway {
+    +lockWorkstation(): boolean
+    +setWebcamEnabled(enabled): boolean
+    +setMicrophoneMuted(muted): boolean
+    +listMicrophones(): AudioDevice[]
+    +getDefaultMicrophone(): AudioDevice
+    +setDefaultMicrophone(device): boolean
+    +setDefaultAudio(device): boolean
+    +requestDeviceStates(): DeviceSnapshot
+    +sendCommand(mode): boolean
+  }
+  class OSGateway
+  class WindowsOSGateway
+  class WindowsAudioDeviceCmdlets
+  class SimpleJavaBluetoothGateway
+  interface IBluetoothGateway {
+    +onTimer()
+    +onRssiUpdate(rssi)
+    +subscribe(listener: IRssiListener)
+    +start()
+    +stop()
+  }
+  class BluetoothGateway
+}
+
+package "Domain — предметная область «entity»" as DOM {
+  class User {
+    -id: int
+    -login: String
+    -passwordHash: String
+    +validatePassword(pwd): boolean
+    +setRole(role)
+  }
+  class ServiceState {
+    -status: ServiceStatus
+    +setStatus(status)
+  }
+  class DeviceState {
+    -status: ServiceStatus
+    +setStatus(status)
+  }
+  class RssiReading {
+    -samples: int[]
+    +addSample(rssi)
+    +getSmoothed(): int
+    +update(snapshot)
+  }
+  class RssiThresholds {
+    -upper: int
+    -lower: int
+    +compare(smoothed): PresenceState
+    +isBelowCritical(rssi): boolean
+    +isPresent(rssi): boolean
+    +isFarFromPc(rssi): boolean
+    +validate(upper, lower): boolean
+    +update(upper, lower)
+  }
+  class CalibrationProfile {
+    -deskRssi: int
+    -awayRssi: int
+    +setReference(point, rssi)
+  }
+  class LogEntry {
+    -timestamp: DateTime
+    -type: String
+    -message: String
+    +create(event): LogEntry
+  }
+  class AudioRoute {
+    -current: AudioDevice
+    -previous: AudioDevice
+    +select(far): AudioDevice
+  }
+}
+
+package "Сессии, снимки и аудио" as DOM2 {
+  class DeviceSnapshot {
+    -micMuted: boolean
+    -webcamEnabled: boolean
+    -audioOutput: String
+    -microphoneInput: String
+  }
+  class Session {
+    -startedAt: DateTime
+    +create(user): Session
+    +isAdmin(): boolean
+  }
+  class AudioDevice {
+    -id: String
+    -name: String
+  }
+}
+
+package "Domain — типы и перечисления" as ENUM {
+  enum Role {
+    USER
+    ADMIN
+  }
+  enum ServiceStatus {
+    ACTIVE
+    STOPPED
+  }
+  enum DeviceMode {
+    MIC_OFF
+    WEBCAM_OFF
+    HEADPHONES
+  }
+  enum PresenceState {
+    PRESENT
+    AWAY
+  }
+  enum CalibrationPoint {
+    DESK
+    AWAY
+  }
+}
+
+' UI dependencies
+App ..> SqliteDatabase
+App ..> OSGateway
+App ..> WindowsOSGateway
+App ..> SimpleJavaBluetoothGateway
+App ..> BluetoothGateway
+App ..> MainForm
+APP -[hidden]r-> UI
+
+LoginForm ..> AuthController
+LoginForm ..> Session
+LoginForm ..> UiSupport
+MainForm ..> AuthController
+MainForm ..> ServiceController
+MainForm ..> StatusController
+MainForm ..> SettingsController
+MainForm ..> CalibrationController
+MainForm ..> DeviceModeController
+MainForm ..> UserAdminController
+MainForm ..> LogController
+MainForm ..> BluetoothGateway
+MainForm ..> MicrophoneController
+MainForm ..> LoginForm
+MainForm ..> StatusForm
+MainForm ..> ControlPanelForm
+MainForm ..> ThresholdSettingsForm
+MainForm ..> CalibrationWizard
+MainForm ..> DeviceModeForm
+MainForm ..> MicrophoneSettingsForm
+MainForm ..> UserManagementForm
+MainForm ..> SystemLogForm
+StatusForm ..> StatusController
+StatusForm ..> ServiceController
+StatusForm ..> BluetoothGateway
+StatusForm ..> SimpleJavaBluetoothGateway
+StatusForm ..> DeviceState
+StatusForm ..> DeviceSnapshot
+StatusForm ..> PresenceState
+StatusForm ..> ServiceStatus
+ThresholdSettingsForm ..> SettingsController
+ThresholdSettingsForm ..> UiSupport
+ThresholdSettingsForm ..> RssiThresholds
+CalibrationWizard ..> CalibrationController
+CalibrationWizard ..> CalibrationProfile
+CalibrationWizard ..> CalibrationPoint
+CalibrationWizard ..> UiSupport
+DeviceModeForm ..> DeviceModeController
+DeviceModeForm ..> DeviceMode
+DeviceModeForm ..> UiSupport
+SystemLogForm ..> LogController
+SystemLogForm ..> LogEntry
+SystemLogForm ..> UiSupport
+UserManagementForm ..> UserAdminController
+UserManagementForm ..> User
+UserManagementForm ..> Role
+UserManagementForm ..> UiSupport
+ControlPanelForm ..> ServiceController
+ControlPanelForm ..> ServiceState
+ControlPanelForm ..> ServiceStatus
+ControlPanelForm ..> UiSupport
+MicrophoneSettingsForm ..> MicrophoneController
+MicrophoneSettingsForm ..> AudioDevice
+MicrophoneSettingsForm ..> DataAccessException
+MainForm ..> SqliteDatabase
+MainForm ..> Session
+
+' Application controller dependencies
+AuthController ..> UserRepository
+AuthController ..> Session
+AuthController ..> User
+AuthController ..> Role
+UserAdminController ..> UserRepository
+UserAdminController ..> AuthController
+UserAdminController ..> User
+UserAdminController ..> Role
+UserAdminController ..> Session
+SettingsController ..> SettingsRepository
+SettingsController ..> RssiThresholds
+LogController ..> LogRepository
+LogController ..> AuthController
+LogController ..> LogEntry
+LogController ..> Session
+CalibrationController ..> ProfileRepository
+CalibrationController ..> CalibrationProfile
+CalibrationController ..> CalibrationPoint
+CalibrationController ..> RssiMonitor
+CalibrationController ..> RssiReading
+DeviceModeController ..> IOSGateway
+DeviceModeController ..> StatusController
+DeviceModeController ..> DeviceMode
+StatusController ..> IOSGateway
+StatusController ..> RssiMonitor
+StatusController ..> DeviceState
+StatusController ..> DeviceSnapshot
+StatusController ..> PresenceState
+StatusController ..> ServiceStatus
+StatusController ..> DeviceMode
+ServiceController ..> IBluetoothGateway
+ServiceController ..> RssiMonitor
+ServiceController ..> AutomationController
+ServiceController ..> AutoLockController
+ServiceController ..> WebcamController
+ServiceController ..> MicrophoneController
+ServiceController ..> AudioRouter
+ServiceController ..> ServiceState
+ServiceController ..> DeviceState
+ServiceController ..> ServiceStatus
+
+' RSSI listener subscriptions and automation dependencies
+IBluetoothGateway --> "0..*" IRssiListener : notifies
+AutomationController ..|> IRssiListener
+AutoLockController ..|> IRssiListener
+WebcamController ..|> IRssiListener
+MicrophoneController ..|> IRssiListener
+AudioRouter ..|> IRssiListener
+RssiMonitor ..> RssiReading
+RssiMonitor ..> RssiThresholds
+RssiMonitor ..> PresenceState
+RssiMonitor ..> DeviceSnapshot
+RssiMonitor ..> SettingsRepository
+RssiMonitor ..> OSGateway
+AutomationController ..[#C62828]> LogRepository
+AutomationController ..[#C62828]> LogEntry
+AutoLockController ..> SettingsRepository
+AutoLockController ..> IOSGateway
+AutoLockController ..[#C62828]> LogRepository
+AutoLockController ..[#C62828]> LogEntry
+AutoLockController ..> RssiThresholds
+WebcamController ..> IOSGateway
+WebcamController ..> SettingsRepository
+WebcamController ..[#C62828]> LogRepository
+WebcamController ..[#C62828]> LogEntry
+WebcamController ..> RssiThresholds
+MicrophoneController ..> IOSGateway
+MicrophoneController ..> SettingsRepository
+MicrophoneController ..[#C62828]> LogRepository
+MicrophoneController ..[#C62828]> LogEntry
+MicrophoneController ..> AudioDevice
+MicrophoneController ..> RssiThresholds
+AudioRouter ..> AudioRoute
+AudioRouter ..> AudioDevice
+AudioRouter ..> RssiThresholds
+AudioRouter ..> IOSGateway
+AudioRouter ..> SettingsRepository
+AudioRouter ..[#C62828]> LogRepository
+AudioRouter ..[#C62828]> LogEntry
+
+' Gateway implementations
+OSGateway ..|> IOSGateway
+WindowsOSGateway --|> OSGateway
+WindowsOSGateway ..> WindowsAudioDeviceCmdlets
+WindowsAudioDeviceCmdlets ..> AudioDevice
+BluetoothGateway ..|> IBluetoothGateway
+SimpleJavaBluetoothGateway --|> BluetoothGateway
+
+' Repository-to-domain dependencies
+UserRepository ..> User
+UserRepository ..> Role
+SettingsRepository ..> RssiThresholds
+SettingsRepository ..> AudioDevice
+LogRepository ..[#C62828]> LogEntry
+ProfileRepository ..> CalibrationProfile
+UserRepository ..> SqliteDatabase
+SettingsRepository ..> SqliteDatabase
+LogRepository ..> SqliteDatabase
+ProfileRepository ..> SqliteDatabase
+
+' Persistence type dependencies
+SqliteDatabase ..> SqlWork
+SqliteDatabase ..> DataAccessException
+UiSupport ..> DataAccessException
+
+' Gateway signature dependencies
+IOSGateway ..> AudioDevice
+IOSGateway ..> DeviceSnapshot
+IOSGateway ..> DeviceMode
+OSGateway ..> AudioDevice
+OSGateway ..> DeviceSnapshot
+OSGateway ..> DeviceMode
+WindowsOSGateway ..> AudioDevice
+
+' Domain relationships
+User *-- "1" Session : opens
+User --> Role
+ServiceState --> ServiceStatus
+DeviceState --> ServiceStatus
+DeviceState --> DeviceMode
+RssiReading ..> DeviceSnapshot
+RssiThresholds ..> DeviceSnapshot
+CalibrationProfile --> CalibrationPoint
+AudioRoute --> "1" AudioDevice
+
+UI -[hidden]r-> CTL
+CTL -[hidden]r-> AUTO
+AUTO -[hidden]r-> PER
+PER -[hidden]r-> DOM
+DOM -[hidden]r-> DOM2
+DOM2 -[hidden]r-> ENUM
+
+@enduml

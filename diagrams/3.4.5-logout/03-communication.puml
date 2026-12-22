@@ -1,0 +1,24 @@
+@startuml
+hide methods
+hide fields
+hide circle
+skinparam nodesep 90
+skinparam ranksep 70
+skinparam ArrowFontSize 9
+skinparam classFontSize 10
+skinparam linetype polyline
+top to bottom direction
+
+title 3.4.5 Выход из системы — Диаграмма коопераций
+
+actor "user : Авторизованный\nпользователь" as Actor
+boundary "ui : MainForm" as P_ui
+control "controller : AuthController" as P_controller
+entity "session : Session" as P_session
+
+Actor -right-> P_ui : 1: selectLogout() : void
+P_ui -down-> P_controller : 2: logout() : boolean
+P_controller -left-> P_session : 3: invalidate() : void
+P_ui -left-> Actor : 4: showGuestMode() : void
+
+@enduml

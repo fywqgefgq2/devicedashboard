@@ -1,0 +1,102 @@
+@startuml
+!pragma layout elk
+skinparam monochrome false
+skinparam linetype ortho
+skinparam nodesep 220
+skinparam ranksep 300
+skinparam classPadding 22
+skinparam packagePadding 26
+skinparam classFontSize 18
+skinparam classAttributeFontSize 15
+skinparam packageFontSize 18
+skinparam defaultFontSize 16
+top to bottom direction
+scale 1.25
+title Application
+
+package "Application" as APP {
+  class App {
+    +main(args)
+  }
+}
+package "UI" as UI {
+  class MainForm
+}
+package "Control" as CTL {
+  class AuthController
+  class RssiMonitor
+  class AutomationController
+  class AutoLockController
+  class WebcamController
+  class MicrophoneController
+  class AudioRouter
+  class ServiceController
+  class StatusController
+  class SettingsController
+  class CalibrationController
+  class DeviceModeController
+  class UserAdminController
+  class LogController
+}
+package "Persistence" as PER {
+  class SqliteDatabase {
+    +execute(work): T
+    +close()
+  }
+  class UserRepository
+  class SettingsRepository
+  class ProfileRepository
+  class LogRepository
+}
+package "Platform gateways" as GW {
+  class OSGateway
+  class WindowsOSGateway
+  class SimpleJavaBluetoothGateway
+  class BluetoothGateway
+}
+
+App -[#1565C0]-> MainForm
+App -[#00897B]-> AuthController
+App -[#00897B]-> RssiMonitor
+App -[#00897B]-> AutomationController
+App -[#00897B]-> AutoLockController
+App -[#00897B]-> WebcamController
+App -[#00897B]-> MicrophoneController
+App -[#00897B]-> AudioRouter
+App -[#00897B]-> ServiceController
+App -[#00897B]-> StatusController
+App -[#00897B]-> SettingsController
+App -[#00897B]-> CalibrationController
+App -[#00897B]-> DeviceModeController
+App -[#00897B]-> UserAdminController
+App -[#00897B]-> LogController
+App -[#616161]-> SqliteDatabase
+App -[#616161]-> UserRepository
+App -[#616161]-> SettingsRepository
+App -[#616161]-> ProfileRepository
+App -[#616161]-> LogRepository
+App -[#616161]-> OSGateway
+App -[#616161]-> WindowsOSGateway
+App -[#616161]-> SimpleJavaBluetoothGateway
+App -[#616161]-> BluetoothGateway
+
+MainForm -[#00897B]-> AuthController
+MainForm -[#00897B]-> ServiceController
+MainForm -[#00897B]-> StatusController
+MainForm -[#00897B]-> SettingsController
+MainForm -[#00897B]-> CalibrationController
+MainForm -[#00897B]-> DeviceModeController
+MainForm -[#00897B]-> UserAdminController
+MainForm -[#00897B]-> LogController
+MainForm -[#00897B]-> MicrophoneController
+MainForm -[#616161]-> SqliteDatabase
+MainForm -[#616161]-> BluetoothGateway
+
+OSGateway <|.. WindowsOSGateway
+BluetoothGateway <|.. SimpleJavaBluetoothGateway
+
+APP -[hidden]down-> UI
+UI -[hidden]down-> CTL
+CTL -[hidden]down-> PER
+PER -[hidden]down-> GW
+@enduml

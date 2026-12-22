@@ -1,0 +1,27 @@
+@startuml
+hide methods
+hide fields
+hide circle
+skinparam nodesep 90
+skinparam ranksep 70
+skinparam ArrowFontSize 9
+skinparam classFontSize 10
+skinparam linetype polyline
+top to bottom direction
+
+title 3.5.1 Просмотр логов работы системы — Диаграмма коопераций
+
+actor "admin : Администратор" as Actor
+boundary "ui : SystemLogForm" as P_ui
+control "controller : LogController" as P_controller
+entity "session : Session" as P_session
+control "logs : LogRepository" as P_logs
+entity "entry : LogEntry" as P_entry
+
+Actor -right-> P_ui : 1: openSystemLogs() : void
+P_ui -down-> P_controller : 2: getLogs() : A.LogEntry[]
+P_controller -left-> P_session : 3: isAdmin() : boolean
+P_controller -right-> P_logs : 4: findAll() : A.LogEntry[]
+P_ui -left-> Actor : 5: showLogTable(entries) : void
+
+@enduml

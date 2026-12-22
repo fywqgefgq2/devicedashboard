@@ -1,0 +1,28 @@
+@startuml
+hide methods
+hide fields
+hide circle
+skinparam nodesep 90
+skinparam ranksep 70
+skinparam ArrowFontSize 9
+skinparam classFontSize 10
+skinparam linetype polyline
+top to bottom direction
+
+title 3.4.3 Калибровка программы — Диаграмма коопераций
+
+actor "user : Авторизованный\nпользователь" as Actor
+boundary "ui : CalibrationWizard" as P_ui
+control "controller : CalibrationController" as P_controller
+entity "reading : RssiReading" as P_reading
+control "profiles : ProfileRepository" as P_profiles
+entity "profile : CalibrationProfile" as P_profile
+
+Actor -right-> P_ui : 1: startCalibration(point) : void
+P_ui -down-> P_controller : 2: calibrate(point) : A.CalibrationProfile
+P_controller -left-> P_reading : 3: getSmoothed() : int
+P_controller -right-> P_profile : 4: setReference(point, rssi) : void
+P_controller -down-> P_profiles : 5: save(profile) : void
+P_ui -left-> Actor : 6: showResult(success) : void
+
+@enduml

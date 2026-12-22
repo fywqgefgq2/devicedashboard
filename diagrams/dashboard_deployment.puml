@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor White
+skinparam nodeBackgroundColor White
+skinparam nodeFontSize 11
+skinparam linetype ortho
+skinparam nodesep 70
+skinparam ranksep 160
+left to right direction
+title Схема развёртывания — «Панель управления ПУ»
+
+node "«device»\nКомпьютер пользователя" as PC
+node "«device»\nМикрофон, веб-камера,\nдинамики" as PERIPH
+node "«device»\nBluetooth adapter" as BTADAPTER
+node "«device»\nБеспроводная гарнитура\nпользователя" as HEADSET
+
+PC -- PERIPH : Связь
+PC -- BTADAPTER : Bluetooth
+BTADAPTER -- HEADSET : Радиосигнал
+
+' --- порядок расположения устройств ---
+PC -[hidden]r-> PERIPH
+PERIPH -[hidden]r-> BTADAPTER
+BTADAPTER -[hidden]r-> HEADSET
+
+@enduml

@@ -1,0 +1,34 @@
+@startuml
+hide methods
+hide fields
+hide circle
+skinparam nodesep 90
+skinparam ranksep 70
+skinparam ArrowFontSize 9
+skinparam classFontSize 10
+skinparam linetype polyline
+top to bottom direction
+
+title 3.2.5 Автоматическое переключение аудиоустройств — Диаграмма коопераций
+
+actor "os : ОС" as Actor
+boundary "bt : BluetoothGateway" as P_bt
+control "controller : AudioRouter" as P_controller
+control "settings : SettingsRepository" as P_settings
+entity "thresholds : RssiThresholds" as P_thresholds
+entity "route : AudioRoute" as P_route
+boundary "osgw : OSGateway" as P_osgw
+control "logs : LogRepository" as P_logs
+entity "entry : LogEntry" as P_entry
+
+Actor -right-> P_bt : 1: onRssiUpdate(rssi) : void
+P_bt -down-> P_controller : 2: handleDistance(rssi) : boolean
+P_controller -right-> P_settings : 2.1: getThresholds() : A.RssiThresholds
+P_controller -down-> P_thresholds : 3: isFarFromPc(rssi) : boolean
+P_controller -down-> P_route : 4: select(far) : A.AudioDevice
+P_controller -left-> P_osgw : 5: setDefaultAudio(device) : boolean
+P_osgw -up-> Actor : 6: routeAudio(device) : void
+P_controller -down-> P_entry : 7: create(event) : A.LogEntry
+P_controller -down-> P_logs : 8: save(entry) : void
+
+@enduml

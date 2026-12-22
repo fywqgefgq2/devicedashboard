@@ -1,0 +1,18 @@
+@startuml
+skinparam componentStyle uml2
+skinparam style strictuml
+
+title 3.3.2 Выключение программы — Диаграмма аналитических классов
+
+actor "Неавторизованный\nпользователь" as Actor
+boundary "ui : ControlPanelForm" as P_ui
+control "controller : ServiceController" as P_controller
+entity "state : ServiceState" as P_state
+control "monitor : RssiMonitor" as P_monitor
+
+Actor --> P_ui
+P_ui ..> P_controller
+P_controller ..> P_state
+P_controller ..> P_monitor
+
+@enduml

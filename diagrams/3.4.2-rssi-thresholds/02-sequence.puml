@@ -1,0 +1,44 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title 3.4.2 Настройка порогов RSSI — Диаграмма последовательностей
+
+actor "user : Авторизованный пользователь" as Actor
+boundary "ui : ThresholdSettingsForm" as P_ui
+control "controller : SettingsController" as P_controller
+control "settings : SettingsRepository" as P_settings
+entity "thresholds : RssiThresholds" as P_thresholds
+
+Actor -> P_ui : openSignalSettings() : void
+activate P_ui
+P_ui -> P_controller : getThresholds() : A.RssiThresholds
+activate P_controller
+P_controller -> P_settings : load() : A.RssiThresholds
+activate P_settings
+P_settings --> P_controller : A.RssiThresholds
+deactivate P_settings
+P_controller --> P_ui : A.RssiThresholds
+deactivate P_controller
+P_ui --> Actor : showThresholds(thresholds) : void
+deactivate P_ui
+Actor -> P_ui : setThresholds(upper, lower) : void
+activate P_ui
+P_ui -> P_controller : saveThresholds(upper, lower) : boolean
+activate P_controller
+P_controller -> P_thresholds : validate(upper, lower) : boolean
+activate P_thresholds
+P_thresholds --> P_controller : true
+deactivate P_thresholds
+P_controller -> P_thresholds : update(upper, lower) : void
+activate P_thresholds
+deactivate P_thresholds
+P_controller -> P_settings : save(thresholds) : void
+activate P_settings
+deactivate P_settings
+P_controller --> P_ui : true
+deactivate P_controller
+P_ui --> Actor : showResult(success) : void
+deactivate P_ui
+
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+hide methods
+hide fields
+hide circle
+skinparam nodesep 90
+skinparam ranksep 70
+skinparam ArrowFontSize 9
+skinparam classFontSize 10
+skinparam linetype polyline
+top to bottom direction
+
+title 3.4.2 Настройка порогов RSSI — Диаграмма коопераций
+
+actor "user : Авторизованный\nпользователь" as Actor
+boundary "ui : ThresholdSettingsForm" as P_ui
+control "controller : SettingsController" as P_controller
+control "settings : SettingsRepository" as P_settings
+entity "thresholds : RssiThresholds" as P_thresholds
+
+Actor -right-> P_ui : 1: openSignalSettings() : void
+P_ui -down-> P_controller : 2: getThresholds() : A.RssiThresholds
+P_controller -left-> P_settings : 2.1: load() : A.RssiThresholds
+P_ui -left-> Actor : 3: showThresholds(thresholds) : void
+Actor -right-> P_ui : 4: setThresholds(upper, lower) : void
+P_ui -down-> P_controller : 5: saveThresholds(upper, lower) : boolean
+P_controller -right-> P_thresholds : 6: validate(upper, lower) : boolean
+P_controller -right-> P_thresholds : 7: update(upper, lower) : void
+P_controller -left-> P_settings : 8: save(thresholds) : void
+P_ui -left-> Actor : 9: showResult(success) : void
+
+@enduml

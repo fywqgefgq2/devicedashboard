@@ -1,0 +1,29 @@
+@startuml
+hide methods
+hide fields
+hide circle
+skinparam nodesep 90
+skinparam ranksep 70
+skinparam ArrowFontSize 9
+skinparam classFontSize 10
+skinparam linetype polyline
+top to bottom direction
+
+title 3.2.1 Мониторинг и анализ сигнала RSSI — Диаграмма коопераций
+
+actor "os : ОС" as Actor
+boundary "bt : BluetoothGateway" as P_bt
+control "monitor : RssiMonitor" as P_monitor
+control "settings : SettingsRepository" as P_settings
+entity "reading : RssiReading" as P_reading
+entity "thresholds : RssiThresholds" as P_thresholds
+
+Actor -right-> P_bt : 1: onTimer() : void
+P_bt -left-> Actor : 2: requestRssi() : int
+P_bt -down-> P_monitor : 3: processRssi(rssi) : A.PresenceState
+P_monitor -left-> P_settings : 3.1: getThresholds() : A.RssiThresholds
+P_monitor -right-> P_reading : 4: addSample(rssi) : void
+P_monitor -right-> P_reading : 5: getSmoothed() : int
+P_monitor -down-> P_thresholds : 6: compare(smoothed) : A.PresenceState
+
+@enduml

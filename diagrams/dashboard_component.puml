@@ -1,0 +1,30 @@
+@startuml
+skinparam componentFontSize 11
+skinparam componentBackgroundColor White
+skinparam backgroundColor White
+skinparam linetype ortho
+left to right direction
+title Диаграмма компонентов — «Панель управления ПУ»
+
+component "«executable»\ndeviceDashboard.jar" as APP
+
+database "СУБД SQLite" as SQLDB #LightYellow
+[API операционной системы:\nсеанс, аудио, камера] as OSAPI #LightYellow
+[Стек Bluetooth ОС] as BTSTACK #LightYellow
+[Библиотека хеширования паролей\n(bcrypt)] as BCRYPT #LightYellow
+[Windows audio device control\n(AudioDeviceCmdlets PowerShell module)] as AUDIOCMD #LightYellow
+
+' Внутренние модули объединены в приложение; показаны его внешние зависимости.
+APP ..> SQLDB : SQL
+APP ..> OSAPI : API ОС
+APP ..> BTSTACK : Bluetooth API
+APP ..> BCRYPT : хеширование паролей
+APP ..> AUDIOCMD : перечисление и переключение микрофона
+
+APP -[hidden]r-> SQLDB
+SQLDB -[hidden]r-> OSAPI
+OSAPI -[hidden]r-> BTSTACK
+BTSTACK -[hidden]r-> BCRYPT
+BCRYPT -[hidden]r-> AUDIOCMD
+
+@enduml

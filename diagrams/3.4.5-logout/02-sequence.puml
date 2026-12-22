@@ -1,0 +1,24 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title 3.4.5 Выход из системы — Диаграмма последовательностей
+
+actor "user : Авторизованный пользователь" as Actor
+boundary "ui : MainForm" as P_ui
+control "controller : AuthController" as P_controller
+entity "session : Session" as P_session
+
+Actor -> P_ui : selectLogout() : void
+activate P_ui
+P_ui -> P_controller : logout() : boolean
+activate P_controller
+P_controller -> P_session : invalidate() : void
+activate P_session
+deactivate P_session
+P_controller --> P_ui : true
+deactivate P_controller
+P_ui --> Actor : showGuestMode() : void
+deactivate P_ui
+
+@enduml

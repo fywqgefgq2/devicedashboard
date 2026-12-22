@@ -1,0 +1,31 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title 3.5.1 Просмотр логов работы системы — Диаграмма последовательностей
+
+actor "admin : Администратор" as Actor
+boundary "ui : SystemLogForm" as P_ui
+control "controller : LogController" as P_controller
+entity "session : Session" as P_session
+control "logs : LogRepository" as P_logs
+entity "entry : LogEntry" as P_entry
+
+Actor -> P_ui : openSystemLogs() : void
+activate P_ui
+P_ui -> P_controller : getLogs() : A.LogEntry[]
+activate P_controller
+P_controller -> P_session : isAdmin() : boolean
+activate P_session
+P_session --> P_controller : true
+deactivate P_session
+P_controller -> P_logs : findAll() : A.LogEntry[]
+activate P_logs
+P_logs --> P_controller : A.LogEntry[]
+deactivate P_logs
+P_controller --> P_ui : A.LogEntry[]
+deactivate P_controller
+P_ui --> Actor : showLogTable(entries) : void
+deactivate P_ui
+
+@enduml

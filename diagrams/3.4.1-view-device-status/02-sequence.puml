@@ -1,0 +1,34 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title 3.4.1 Просмотр текущего состояния устройств — Диаграмма последовательностей
+
+actor "user : Авторизованный пользователь" as Actor
+boundary "ui : StatusForm" as P_ui
+control "controller : StatusController" as P_controller
+boundary "osgw : OSGateway" as P_osgw
+entity "state : DeviceState" as P_state
+entity "reading : RssiReading" as P_reading
+
+Actor -> P_ui : openDashboard() : void
+activate P_ui
+P_ui -> P_controller : getStatus() : A.DeviceState
+activate P_controller
+P_controller -> P_osgw : requestDeviceStates() : A.DeviceSnapshot
+activate P_osgw
+P_osgw --> P_controller : A.DeviceSnapshot
+deactivate P_osgw
+P_controller -> P_state : update(snapshot) : void
+activate P_state
+deactivate P_state
+P_controller -> P_reading : getSmoothed() : int
+activate P_reading
+P_reading --> P_controller : rssi
+deactivate P_reading
+P_controller --> P_ui : A.DeviceState
+deactivate P_controller
+P_ui --> Actor : showStatus(state, rssi) : void
+deactivate P_ui
+
+@enduml

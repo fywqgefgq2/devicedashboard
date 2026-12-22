@@ -1,0 +1,15 @@
+# Created at 2026-12-22T18:33:43.217
+WARNING: A restricted method in java.lang.System has been called
+
+# Created at 2026-12-22T18:33:43.218
+WARNING: java.lang.System::load has been called by org.sqlite.SQLiteJDBCLoader in an unnamed module (file:/home/fywqgefgq/.m2/repository/org/xerial/sqlite-jdbc/3.46.1.0/sqlite-jdbc-3.46.1.0.jar)
+
+# Created at 2026-12-22T18:33:43.219
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+
+# Created at 2026-12-22T18:33:43.220
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+# Created at 2026-12-22T18:33:43.221
+
+

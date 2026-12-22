@@ -1,0 +1,66 @@
+@startuml
+!pragma layout elk
+skinparam monochrome false
+skinparam linetype ortho
+skinparam nodesep 200
+skinparam ranksep 260
+skinparam classPadding 18
+skinparam packagePadding 24
+skinparam classFontSize 16
+skinparam classAttributeFontSize 13
+skinparam packageFontSize 16
+skinparam defaultFontSize 15
+left to right direction
+title Domain
+
+class Session {
+  -startedAt: DateTime
+  +create(user): Session
+  +isAdmin(): boolean
+}
+class DeviceSnapshot {
+  -micMuted: boolean
+  -webcamEnabled: boolean
+  -audioOutput: String
+  -microphoneInput: String
+}
+class AudioDevice {
+  -id: String
+  -name: String
+}
+class User {
+  -id: int
+  -login: String
+  -passwordHash: String
+  +validatePassword(pwd): boolean
+  +setRole(role)
+}
+class AudioRoute {
+  -current: AudioDevice
+  -previous: AudioDevice
+  +select(far): AudioDevice
+}
+class RssiReading
+class RssiThresholds
+interface IOSGateway
+class OSGateway
+class LogRepository
+class SettingsRepository
+enum Role
+enum DeviceMode
+enum PresenceState
+
+User *-- "1" Session
+User --> Role
+RssiReading ..> DeviceSnapshot
+RssiThresholds ..> DeviceSnapshot
+AudioRoute --> "1" AudioDevice
+IOSGateway ..> AudioDevice
+IOSGateway ..> DeviceSnapshot
+IOSGateway ..> DeviceMode
+OSGateway ..> AudioDevice
+OSGateway ..> DeviceSnapshot
+OSGateway ..> DeviceMode
+SettingsRepository ..> AudioDevice
+
+@enduml
